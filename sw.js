@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'groundwork-app-v12';
+const CACHE_NAME = 'groundwork-app-v14';
 const APP_SHELL = [
   './',
   './index.html',
