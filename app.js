@@ -153,16 +153,42 @@ function progressedWorkout(w,stage){
   });
   return {...w,ex};
 }
+function experienceSettings(){
+  const level=data.profile.experience||'Basic';
+  if(level==='Experienced')return {label:'Advanced development',rest:'90–150 sec',description:'Three controlled working sets for suitable strength exercises. Keep several good reps in reserve; no max testing or training to failure.'};
+  if(level==='Intermediate')return {label:'Development',rest:'90–120 sec',description:'Build toward three sets on the main strength movements while keeping accessory work manageable.'};
+  return {label:'Foundation',rest:'90–120 sec',description:'Two quality working sets, prioritising technique, confidence and comfortable effort.'};
+}
+function experienceAdjustedWorkout(w){
+  const level=data.profile.experience||'Basic',cfg=experienceSettings();
+  const ex=w.ex.map((entry,index)=>{
+    let [name,plan]=entry;
+    const m=plan.match(/^(\d+)(?:–(\d+))?\s×\s(.+)$/);
+    if(!m)return [name,plan];
+    let low=Number(m[1]),high=Number(m[2]||m[1]),target=m[3];
+    const isCore=/plank|dead bug|bird dog|pallof|balance/i.test(name);
+    const isGym=w.id.startsWith('off-')||w.id.startsWith('in-');
+    if(isGym){
+      if(level==='Basic'){low=Math.min(low,2);high=Math.min(high,2);}
+      else if(level==='Intermediate'&&!isCore){low=Math.min(3,Math.max(low,3));high=Math.min(3,Math.max(high,3));}
+      else if(level==='Experienced'){low=3;high=3;const reps=target.match(/^(\d+)(?:–(\d+))?(.*)$/);if(reps){const a=Math.min(12,Number(reps[1])+2),b=Math.min(12,Number(reps[2]||reps[1])+2);target=`${a===b?a:`${a}–${b}`}${reps[3]}`;}}
+    } else if(w.id==='park-a'&&level==='Basic'){
+      target=target.replace(/3 runs/g,'2 runs').replace(/4 controlled efforts/g,'3 controlled efforts').replace(/2–3 rounds/g,'2 rounds').replace(/2 passes/g,'1–2 passes');
+    }
+    return [name,`${low===high?low:`${low}–${high}`} × ${target}`];
+  });
+  return {...w,ex,experienceLabel:cfg.label,restGuide:cfg.rest,experienceNote:cfg.description};
+}
 function renderWorkouts(){let p=phaseFor(),block=programBlock(),list=programType==='recovery'?recovery:programType==='park'?workouts.park:(p.phase==='off'?workouts.off:workouts.in);
   const info=document.getElementById('programBlockInfo');
   if(info){const focus=block.stage===1?'Technique and movement quality':block.stage===2?'Build a little more training volume':'Develop repeatable strength and control';const review=block.previous?(block.previous.passed?`Previous block: ${block.previous.completed}/${block.previous.target} gym sessions completed — progression unlocked.`:`Previous block: ${block.previous.completed}/${block.previous.target} sessions. This block consolidates the current level.`):'Starting block: establish a comfortable baseline before progressing.';info.innerHTML=`<div class="eyebrow">AUTOMATIC 4-WEEK PROGRAM</div><h2>Block ${block.block} · Week ${block.week} of 4</h2><p><b>${focus}</b></p><p class="muted small">${review}</p><div class="block-progress"><span style="width:${Math.min(100,Math.round(block.completedCurrent/block.targetCurrent*100))}%"></span></div><p class="muted small">${block.completedCurrent} of ${block.targetCurrent} planned gym sessions logged this block. The next block is reviewed automatically.</p>`;}
-  list=list.map(w=>progressedWorkout(w,block.stage));document.getElementById('workoutCards').innerHTML=list.map(w=>`<article class="workout-card"><div class="workout-top"><div><h3>${w.name}</h3><p>${w.focus}</p></div><span class="tag">${w.duration}</span></div><div class="exercise-list">${w.ex.map(e=>`<div class="exercise"><div><b>${esc(e[0])}</b><small>${esc(exerciseCue(e[0]))}</small>${exerciseVideoLink(e[0])}</div><span>${esc(e[1])}</span></div>`).join('')}</div><button class="primary full" data-log="${w.id}">Log this session</button></article>`).join('')+`<p class="muted small">These are starter templates, not a personalised prescription. A qualified youth strength and conditioning coach should check exercise selection, technique, load and volume. Start with easy resistance and stop well before failure.</p>`;document.querySelectorAll('[data-log]').forEach(b=>b.addEventListener('click',()=>logWorkout(b.dataset.log)));}
+  list=list.map(w=>experienceAdjustedWorkout(progressedWorkout(w,block.stage)));document.getElementById('workoutCards').innerHTML=list.map(w=>`<article class="workout-card"><div class="workout-top"><div><h3>${w.name}</h3><p>${w.focus}</p></div><span class="tag">${w.duration}</span></div><p class="muted small"><b>${w.experienceLabel}:</b> ${w.experienceNote} Rest guide: ${w.restGuide}</p><div class="exercise-list">${w.ex.map(e=>`<div class="exercise"><div><b>${esc(e[0])}</b><small>${esc(exerciseCue(e[0]))}</small>${exerciseVideoLink(e[0])}</div><span>${esc(e[1])}</span></div>`).join('')}</div><button class="primary full" data-log="${w.id}">Log this session</button></article>`).join('')+`<p class="muted small">These are starter templates, not a personalised prescription. A qualified youth strength and conditioning coach should check exercise selection, technique, load and volume. Start with easy resistance and stop well before failure.</p>`;document.querySelectorAll('[data-log]').forEach(b=>b.addEventListener('click',()=>logWorkout(b.dataset.log)));}
 document.querySelectorAll('[data-program]').forEach(b=>b.addEventListener('click',()=>{programType=b.dataset.program;document.querySelectorAll('[data-program]').forEach(x=>x.classList.toggle('selected',x===b));renderWorkouts()}));
 function logWorkout(id){
-  const all=[...workouts.off,...workouts.park,...workouts.in,...recovery],base=all.find(x=>x.id===id);if(!base)return;const p=phaseFor(),w=progressedWorkout(base,programBlock().stage);
+  const all=[...workouts.off,...workouts.park,...workouts.in,...recovery],base=all.find(x=>x.id===id);if(!base)return;const p=phaseFor(),w=experienceAdjustedWorkout(progressedWorkout(base,programBlock().stage));
   const modal=document.getElementById('sessionModal'),form=document.getElementById('sessionForm');
   document.getElementById('sessionTitle').textContent=w.name;
-  document.getElementById('sessionIntro').textContent='Record what was completed. Load is optional — technique and comfortable effort come first.';
+  document.getElementById('sessionIntro').textContent=`${w.experienceLabel} plan · Rest guide ${w.restGuide}. Record what was completed. Load is optional — technique and comfortable effort come first.`;
   form.dataset.workoutId=id;
   document.getElementById('sessionExercises').innerHTML=w.ex.map((e,i)=>`<div class="session-exercise"><b>${esc(e[0])}</b><span class="muted">Plan: ${esc(e[1])}</span>${exerciseVideoLink(e[0])}<div class="session-fields"><label>Sets<input type="number" min="0" max="10" name="sets-${i}" value="${(e[1].match(/^(\d+)/)||[,'2'])[1]}" inputmode="numeric"></label><label>Reps / time<input name="reps-${i}" maxlength="20" placeholder="e.g. 8" value="${esc((e[1].match(/×\s*([^ ]+(?: [^ ]+)?)/)||[])[1]||'')}"></label><label>Load (kg)<input type="number" min="0" max="300" step="0.5" name="load-${i}" placeholder="Optional" inputmode="decimal"></label></div></div>`).join('');
   modal.classList.remove('hidden');
@@ -173,7 +199,7 @@ function renderProgress(){let n=data.workouts.length,weeks=new Set(data.workouts
   const loaded=data.workouts.flatMap(w=>(w.exerciseEntries||[]).filter(e=>e.load!==null&&e.load!==undefined&&e.load>0).map(e=>({...e,date:w.date})));document.getElementById('exerciseProgress').innerHTML=loaded.length?loaded.slice(0,8).map(e=>`<div class="history-item"><span><b>${esc(e.exercise)}</b><small>${e.sets} sets × ${esc(e.reps||'—')}</small></span><span class="muted">${e.load} kg</span></div>`).join(''):'<p class="empty">Add optional loads when logging sessions to build an exercise-by-exercise record.</p>'; }
 function renderHistory(){let fs=[...data.fixtures].sort((a,b)=>a.date.localeCompare(b.date));document.getElementById('fixtureList').innerHTML=fs.length?fs.map(f=>`<div class="fixture-item"><div><b>${fmt(fixtureDate(f),{weekday:'short',day:'numeric',month:'short'})} · ${esc(f.opponent)}</b><div class="muted">${esc(f.venue||'Venue TBC')} ${f.time?'· '+f.time:''}</div></div><div class="fixture-actions"><span>${esc(f.result||'Upcoming')}</span><button class="text-button" data-edit-fixture="${esc(f.id)}">Edit</button></div></div>`).join(''):'<p class="empty">No fixtures recorded.</p>';document.getElementById('fixturePageList').innerHTML=document.getElementById('fixtureList').innerHTML;document.getElementById('historyList').innerHTML=data.workouts.length?data.workouts.map(w=>`<div class="history-item"><span>${esc(w.name)}</span><span class="muted">${fmt(new Date(w.date),{day:'numeric',month:'short',year:'numeric'})}</span></div>`).join(''):'<p class="empty">No workouts logged yet.</p>';}
 function renderProfile(){let f=document.getElementById('profileForm');Object.entries(data.profile).forEach(([k,v])=>{let el=f.elements[k];if(el)el.value=v});document.getElementById('usualGameDay').value=data.schedule.gameDay||'Saturday';document.getElementById('trainingDayChoices').innerHTML=DAYS.map(d=>`<label class="check-option"><input type="checkbox" value="${d}" ${data.schedule.trainingDays.includes(d)?'checked':''}>${d.slice(0,3)}</label>`).join('');}
-document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();let fd=new FormData(e.currentTarget);for(let k of Object.keys(data.profile))data.profile[k]=fd.get(k)||'';save();document.getElementById('profileSaved').textContent='Profile saved.';renderHome()});
+document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();let fd=new FormData(e.currentTarget);for(let k of Object.keys(data.profile))data.profile[k]=fd.get(k)||'';save();document.getElementById('profileSaved').textContent='Profile saved. Upcoming gym sessions have been adjusted to the selected experience level; previous records are unchanged.';renderHome();renderWorkouts()});
 document.getElementById('saveSchedule').addEventListener('click',()=>{data.schedule.trainingDays=[...document.querySelectorAll('#trainingDayChoices input:checked')].map(x=>x.value);data.schedule.gameDay=document.getElementById('usualGameDay').value;save();toast('Weekly schedule saved');renderHome()});
 document.getElementById('closeVideoModal').addEventListener('click',closeExerciseVideo);document.getElementById('videoModal').addEventListener('click',e=>{if(e.target.id==='videoModal')closeExerciseVideo()});
 document.getElementById('closeSessionModal').addEventListener('click',()=>document.getElementById('sessionModal').classList.add('hidden'));document.getElementById('sessionModal').addEventListener('click',e=>{if(e.target.id==='sessionModal')e.currentTarget.classList.add('hidden')});

@@ -45,5 +45,24 @@ assert(js.includes("function programBlock(date=new Date())"));
 assert(js.includes("function progressedWorkout(w,stage)"));
 assert(js.includes("Previous block:"));
 assert(html.includes('id="programBlockInfo"'));
-assert(fs.readFileSync(__dirname+'/sw.js','utf8').includes('groundwork-app-v9'));
+assert(fs.readFileSync(__dirname+'/sw.js','utf8').includes('groundwork-app-v10'));
 console.log('Groundwork static logic checks passed.');
+
+assert(js.includes('function experienceSettings()'));
+assert(js.includes('function experienceAdjustedWorkout(w)'));
+assert(js.includes('experienceAdjustedWorkout(progressedWorkout(w,block.stage))'));
+assert(js.includes('experienceAdjustedWorkout(progressedWorkout(base,programBlock().stage))'));
+assert(js.includes('Upcoming gym sessions have been adjusted'));
+assert(html.includes('experience-help'));
+assert(fs.readFileSync(__dirname+'/sw.js','utf8').includes('groundwork-app-v10'));
+
+const helperStart=js.indexOf('function experienceSettings()');
+const helperEnd=js.indexOf('function renderWorkouts()',helperStart);
+const helperContext={data:{profile:{experience:'Basic'}}};
+vm.runInNewContext(js.slice(helperStart,helperEnd),helperContext);
+const sampleWorkout={id:'off-a',ex:[['Goblet squat','2–3 × 8'],['Dead bug','2 × 8 each side']]};
+assert.strictEqual(helperContext.experienceAdjustedWorkout(sampleWorkout).ex[0][1],'2 × 8');
+helperContext.data.profile.experience='Intermediate';
+assert.strictEqual(helperContext.experienceAdjustedWorkout(sampleWorkout).ex[0][1],'3 × 8');
+helperContext.data.profile.experience='Experienced';
+assert.strictEqual(helperContext.experienceAdjustedWorkout(sampleWorkout).ex[0][1],'3 × 10');

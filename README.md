@@ -47,3 +47,8 @@ The park session includes a warm-up, ladder footwork, short accelerations, contr
 ## Exercise demonstrations
 
 Selected exercise demonstrations play in an in-app video window using YouTube's privacy-enhanced embed player. Video playback needs an internet connection and is not cached for offline use. The app shell and personal training records remain local to the device. Some less common movements do not yet have a curated in-app demonstration. If a video owner blocks embedding or a video is unavailable in your region, playback may not work; close the player and use the written exercise cues or ask a qualified coach.
+
+
+## Automatic experience adjustment
+
+The Profile gym-experience setting (Basic, Intermediate or Experienced) automatically adjusts upcoming gym session set targets. Basic uses a foundation volume, Intermediate builds toward three sets on main movements, and Experienced uses up to three controlled sets. The Basic park template also reduces selected drill volumes. This does not prescribe or automatically increase weights, change past records, or replace qualified youth-coach supervision. Progression remains technique-led, with recovery and match load taken into account.
