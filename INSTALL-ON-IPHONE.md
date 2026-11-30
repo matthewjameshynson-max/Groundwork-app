@@ -38,4 +38,4 @@ This is an installable Home Screen web app (PWA), not an App Store application. 
 
 ### Exercise videos
 
-Selected exercise demonstrations play in a video window within Groundwork. Connect to the internet to stream them. Workout plans, exercise notes and athlete records remain stored locally; video playback is not available offline. If an embedded video is unavailable, close the player and follow the written cues or ask a qualified coach.
+Exercise demonstration buttons appear beneath each programmed exercise in the Training session cards and in the workout logging screen, including optional park fitness, in-season movement and recovery templates. Tap “Watch exercise video” to play the demonstration in a video window within Groundwork. Connect to the internet to stream them. Workout plans, exercise notes and athlete records remain stored locally; video playback is not available offline. If an embedded video is unavailable, close the player and follow the written cues or ask a qualified coach.

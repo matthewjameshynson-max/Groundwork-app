@@ -145,10 +145,10 @@ const exerciseVideos={
   'Easy walk or bike':{id:'G-sZi1dByVo',start:0,title:'Gentle walking option for easy aerobic recovery'},
   'Easy cycle, walk or swim':{id:'G-sZi1dByVo',start:0,title:'Gentle walking option for easy aerobic recovery'}
 };
-function exerciseVideoLink(name){const v=exerciseVideos[name];return v?`<button type="button" class="video-link" data-video="${esc(name)}" aria-label="Play ${esc(name)} demonstration inside Groundwork">▶ Watch in app</button>`:'';}
-function openExerciseVideo(name){const v=exerciseVideos[name];if(!v)return;const modal=document.getElementById('videoModal');document.getElementById('videoTitle').textContent=v.title;document.getElementById('videoFrame').src=`https://www.youtube-nocookie.com/embed/${v.id}?start=${v.start}&autoplay=1&rel=0`;modal.classList.remove('hidden');}
+function exerciseVideoLink(name){const v=exerciseVideos[name];if(!v)return `<span class="video-unavailable">Video demonstration coming soon</span>`;return `<button type="button" class="video-link" data-video-id="${v.id}" data-video-start="${v.start}" data-video-title="${esc(v.title)}" aria-label="Play ${esc(name)} instructional video inside Groundwork">▶ Watch exercise video</button>`;}
+function openExerciseVideo(id,start,title){if(!id)return;const modal=document.getElementById('videoModal');document.getElementById('videoTitle').textContent=title||'Exercise demonstration';document.getElementById('videoFrame').src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?start=${Number(start)||0}&autoplay=1&rel=0`;modal.classList.remove('hidden');}
 function closeExerciseVideo(){const modal=document.getElementById('videoModal');document.getElementById('videoFrame').src='';modal.classList.add('hidden');}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-video]');if(b)openExerciseVideo(b.dataset.video);});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-video-id]');if(b)openExerciseVideo(b.dataset.videoId,b.dataset.videoStart,b.dataset.videoTitle);});
 function exerciseCue(name){const cues={
 'Agility ladder – single steps':'Stay light on the feet, step through each square and keep the upper body relaxed. Move at a pace she can control.',
 'Agility ladder – in-in-out-out':'Use a controlled two-feet-in, two-feet-out rhythm. Prioritise coordination over speed.',
