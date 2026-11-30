@@ -52,3 +52,8 @@ Selected exercise demonstrations play in an in-app video window using YouTube's 
 ## Automatic experience adjustment
 
 The Profile gym-experience setting (Basic, Intermediate or Experienced) automatically adjusts upcoming gym session set targets. Basic uses a foundation volume, Intermediate builds toward three sets on main movements, and Experienced uses up to three controlled sets. The Basic park template also reduces selected drill volumes. This does not prescribe or automatically increase weights, change past records, or replace qualified youth-coach supervision. Progression remains technique-led, with recovery and match load taken into account.
+
+
+## Season scheduling (updated)
+
+In Profile, enter both the season start and end dates. Groundwork automatically uses the in-season weekly schedule between those dates and the off-season plan outside them. In-season fixtures are hidden from the Home match panel during the off-season. Off-season training is three gym sessions (Tuesday, Wednesday and Friday) plus optional Sunday fitness. In-season uses the screenshot schedule: Monday recovery, Tuesday lower-body gym, Wednesday park speed/rugby fitness, Thursday optional light primer, Friday pre-game rest, Saturday game day and Sunday recovery. Leave both season dates blank to use the built-in calendar phase guide.
