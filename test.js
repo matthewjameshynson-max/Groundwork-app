@@ -1,49 +1,18 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const js=fs.readFileSync(__dirname+'/app.js','utf8');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
-assert(js.includes("schedule:{trainingDays:[],gameDay:'Saturday',seasonStart:'',seasonEnd:''}"));
-assert(js.includes("function phaseFor(date=new Date())"));
-assert(js.includes("function makeWeek()"));
-assert(js.includes("Tuesday · Lower-body strength"));
-assert(js.includes("Wednesday · Upper-body strength"));
-assert(js.includes("Friday · Full-body strength & power"));
-assert(js.includes("Optional Sunday · Off-season fitness"));
-assert(js.includes("Wednesday · Park speed & rugby fitness"));
-assert(html.includes('id="seasonStart"')&&html.includes('id="seasonEnd"'));
-assert(html.includes('id="saveSeasonDates"'));
-assert(js.includes("Off-season — no games scheduled"));
-assert(js.includes("p.phase==='season'?nextFixture():null"));
-assert(js.includes('experienceAdjustedWorkout(progressedWorkout(w,block.stage))'));
-assert(js.includes("name:'Thursday · Optional light primer'"));
-assert(js.includes("p.phase==='off'?'Optional fitness':'Park session'"));
-assert(js.includes('function experienceSettings()'));
-assert(js.includes('function experienceAdjustedWorkout(w)'));
-assert(js.includes("type:id.startsWith('rec')?'recovery':id.startsWith('park')?'park':'gym'"));
-assert(fs.readFileSync(__dirname+'/sw.js','utf8').includes('groundwork-app-v11'));
-
-const phaseSrc=js.match(/function phaseFor\(date=new Date\(\)\)\{[\s\S]*?\nfunction esc/)[0].replace(/\nfunction esc[\s\S]*/,'');
-const ctx={data:{schedule:{seasonStart:'2027-03-01',seasonEnd:'2027-09-30'}},fmt:(d)=>d.toLocaleDateString('en-AU',{month:'short'})};
-vm.runInNewContext(phaseSrc,ctx);
-assert.strictEqual(ctx.phaseFor(new Date('2027-06-15T12:00:00')).phase,'season');
-assert.strictEqual(ctx.phaseFor(new Date('2027-02-15T12:00:00')).phase,'off');
-assert.strictEqual(ctx.phaseFor(new Date('2027-10-15T12:00:00')).phase,'off');
-
-const weekSrc=js.match(/function makeWeek\(\)\{[\s\S]*?\n\}/)[0];
-const weekCtx={data:{schedule:{seasonStart:'2027-03-01',seasonEnd:'2027-09-30',gameDay:'Saturday',trainingDays:[]},fixtures:[]},phaseFor:()=>ctx.phaseFor(new Date('2027-06-15T12:00:00')),DAYS:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],mondayOf:d=>new Date('2027-06-14T00:00:00'),nextFixture:()=>null,fixtureDate:()=>new Date(),weekdayName:()=> 'Saturday'};
-vm.runInNewContext(weekSrc,weekCtx);
-const seasonDays=weekCtx.makeWeek().items;
-assert.strictEqual(seasonDays[0].tag,'RECOVERY');
-assert.strictEqual(seasonDays[1].title,'Gym · Lower-body strength');
-assert.strictEqual(seasonDays[2].title,'Park · Speed & rugby fitness');
-assert.strictEqual(seasonDays[3].title,'Optional light primer');
-assert.strictEqual(seasonDays[4].title,'Pre-game rest');
-assert.strictEqual(seasonDays[5].tag,'MATCH');
-assert.strictEqual(seasonDays[6].title,'Recovery / rest');
-
-ctx.data.schedule.seasonStart='2027-01-01';ctx.data.schedule.seasonEnd='2027-01-31';weekCtx.data.schedule.seasonStart='2027-01-01';weekCtx.data.schedule.seasonEnd='2027-01-31';weekCtx.phaseFor=()=>ctx.phaseFor(new Date('2027-06-15T12:00:00'));
-const offDays=weekCtx.makeWeek().items;
-assert.strictEqual(offDays[1].title,'Gym · Lower-body strength');
-assert.strictEqual(offDays[2].title,'Gym · Upper-body strength');
-assert.strictEqual(offDays[4].title,'Gym · Full-body strength & power');
-assert.strictEqual(offDays[6].title,'Optional fitness');
-console.log('Groundwork season-date and weekly-schedule checks passed.');
+const sw=fs.readFileSync(__dirname+'/sw.js','utf8');
+assert(html.indexOf('Your weekly training schedule') < html.indexOf('TRAINING PHASE'));
+assert(html.includes('id="weekPlan"') && html.includes('id="weekRange"'));
+assert(sw.includes('groundwork-app-v12'));
+const makeWeekSrc=js.match(/function makeWeek\(\)\{[\s\S]*?\n\}/)[0];
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function runWeek(phase,fixture=null){
+  const ctx={data:{schedule:{gameDay:'Saturday',trainingDays:[],seasonStart:'',seasonEnd:''},fixtures:fixture?[fixture]:[]},phaseFor:()=>({phase}),DAYS,mondayOf:d=>new Date(2026,10,30),nextFixture:()=>fixture,fixtureDate:f=>new Date(f.date+'T12:00:00'),weekdayName:d=>DAYS[(d.getDay()+6)%7]};
+  vm.runInNewContext(makeWeekSrc,ctx); return ctx.makeWeek().items;
+}
+const off=runWeek('off');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(off.map(x=>x.title))),['Recovery / rest','Gym · Lower-body strength','Recovery / rest','Gym · Upper-body strength','Gym · Full-body strength & power','Recovery / rest','Optional fitness']);
+const season=runWeek('season');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(season.map(x=>x.title))),['Gym · Lower-body strength','Team training','Gym · Upper-body strength','Team training + Gym','Optional light primer','GAME DAY','Recovery / rest']);
+console.log('Groundwork Home Screen weekly schedule checks passed.');

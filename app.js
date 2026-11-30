@@ -26,7 +26,7 @@ function makeWeek(){
     const day=DAYS[i];let title='Recovery / rest',sub='Easy movement if desired',tag='RECOVERY';
     if(p.phase==='off'){
       if(day==='Tuesday'){title='Gym · Lower-body strength';sub='Leg strength, hips, calves and trunk control';tag='GYM'}
-      if(day==='Wednesday'){title='Gym · Upper-body strength';sub='Push, pull, shoulders and core';tag='GYM'}
+      if(day==='Thursday'){title='Gym · Upper-body strength';sub='Push, pull, shoulders and core';tag='GYM'}
       if(day==='Friday'){title='Gym · Full-body strength & power';sub='Athletic strength with controlled, quality movement';tag='GYM'}
       if(day==='Sunday'){title='Optional fitness';sub='Easy park fitness, speed mechanics or aerobic work if fresh';tag='OPTIONAL'}
     }else{
