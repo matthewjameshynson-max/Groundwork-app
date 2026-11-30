@@ -137,7 +137,13 @@ const exerciseVideos={
   'Dead bug':{id:'bxn9FBrt4-A',start:0,title:'Dead bug demonstration'},
   'Medicine-ball chest pass (if coached)':{id:'pFxBuJeM-mg',start:0,title:'Medicine ball chest pass demonstration'},
   'Band row':{id:'HJSVR_63eKM',start:0,title:'Resistance row demonstration'},
-  'Bodyweight squat to box':{id:'TRUjmUacLrI',start:61,title:'Squat to box movement demonstration'}
+  'Bodyweight squat to box':{id:'TRUjmUacLrI',start:61,title:'Squat to box movement demonstration'},
+  'Easy walk and mobility cooldown':{id:'wo1uEoy9MwU',start:0,title:'5-minute full-body cooldown stretch'},
+  'Easy mobility cooldown':{id:'wo1uEoy9MwU',start:0,title:'5-minute full-body cooldown stretch'},
+  'Easy walk':{id:'G-sZi1dByVo',start:0,title:'Gentle walking demonstration'},
+  'Easy cooldown':{id:'wo1uEoy9MwU',start:0,title:'5-minute full-body cooldown stretch'},
+  'Easy walk or bike':{id:'G-sZi1dByVo',start:0,title:'Gentle walking option for easy aerobic recovery'},
+  'Easy cycle, walk or swim':{id:'G-sZi1dByVo',start:0,title:'Gentle walking option for easy aerobic recovery'}
 };
 function exerciseVideoLink(name){const v=exerciseVideos[name];return v?`<button type="button" class="video-link" data-video="${esc(name)}" aria-label="Play ${esc(name)} demonstration inside Groundwork">▶ Watch in app</button>`:'';}
 function openExerciseVideo(name){const v=exerciseVideos[name];if(!v)return;const modal=document.getElementById('videoModal');document.getElementById('videoTitle').textContent=v.title;document.getElementById('videoFrame').src=`https://www.youtube-nocookie.com/embed/${v.id}?start=${v.start}&autoplay=1&rel=0`;modal.classList.remove('hidden');}
