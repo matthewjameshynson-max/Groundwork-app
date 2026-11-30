@@ -5,7 +5,7 @@ const sw=fs.readFileSync(__dirname+'/sw.js','utf8');
 assert(html.indexOf('TRAINING PHASE') < html.indexOf("id=\"todaySessionHeading\""));
 assert(html.indexOf("id=\"todaySessionHeading\"") < html.indexOf('This Week'));
 assert(html.includes('id="weekPlan"') && html.includes('id="weekRange"'));
-assert(sw.includes('groundwork-app-v15'));
+assert(sw.includes('groundwork-app-v16'));
 assert(html.includes('id="workoutCalendar"'));
 assert(html.includes('id="calendarPrev"') && html.includes('id="calendarNext"'));
 assert(html.includes('id="workoutDetailModal"'));
@@ -17,7 +17,7 @@ assert(js.includes('function openScheduledDay(day,week)'));
 assert(js.includes('data-weekday=\"${x.day}\"'));
 assert(js.includes('logWorkout(workoutId,draft?.id||null)'));
 assert(js.includes("showScreen(\'fixtures\')"));
-assert(sw.includes('groundwork-app-v15'));
+assert(sw.includes('groundwork-app-v16'));
 assert(js.includes('function saveDraft()'));
 assert(js.includes('Exercise completed'));
 assert(js.includes('exerciseCue(e[0])'));
@@ -34,3 +34,9 @@ assert.deepStrictEqual(JSON.parse(JSON.stringify(off.map(x=>x.title))),['Recover
 const season=runWeek('season');
 assert.deepStrictEqual(JSON.parse(JSON.stringify(season.map(x=>x.title))),['Gym · Lower-body strength','Team training','Gym · Upper-body strength','Team training + Gym','Optional light primer','GAME DAY','Recovery / rest']);
 console.log('Groundwork Home Screen weekly schedule checks passed.');
+
+assert(js.includes("'Agility ladder – single steps'"));
+assert(js.includes("'Football pick-up and carry – 20m'"));
+assert(js.includes("'Band face pull'"));
+assert(js.includes("'Bird dog'"));
+console.log('Groundwork exercise video coverage checks passed.');
